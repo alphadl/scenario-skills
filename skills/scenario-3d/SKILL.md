@@ -83,18 +83,20 @@ schemas and flag the gap.
      (`decimationTarget`, from 100k) starts above it. Remesh only for a target under the member's
      floor.
 
-4. `model_run` with `parameters={"image": "asset_xxx", ...}` and `dry_run=true` to price it. Then
-   run it with `wait=false` and pass its `job_id` to `jobs_wait` (`job_ids=["<job_id>"]`) until no
-   `pending_job_ids` remain. A downstream step (rig, retexture) has no payload to `dry_run` until
-   its input mesh exists: quote it from `recommend`, then `dry_run` the real asset before launching.
+4. Price `model_run` with `parameters={"image": "asset_xxx", ...}` and `dry_run=true`. Launch with
+   `wait=false`, then `jobs_wait` (`job_ids=["<job_id>"]`) until no `pending_job_ids` remain. Quote
+   rigging or retexturing from `recommend` until the mesh exists. Before launching, `dry_run` each
+   downstream step with its real input.
 5. `asset_display` the output `asset_id`, then `asset_download` and
-   `curl -L -o chest.<format> "<url>"`. Omitting `format` returns the stored original; `format`
-   converts to `glb`, `fbx`, or `obj`. LLM-based members store a Blender original. At authoring
-   time, `format` set to their `glb`, `fbx`, or `obj` `properties.format` (from `asset_get`)
-   returned the delivered file, not a conversion; others had no download. Ask for `fbx` for a Unity
-   project without a glTF importer, and keep the GLB too: at authoring time the FBX embedded only
-   two images, so it may miss PBR maps. On LLM-based members, keep the Blender original: it held an
-   ORM map one's FBX and `glb` conversion lacked.
+   `curl -L -o chest.<format> "<url>"`. Omit `format` for the stored original. For conversion,
+   request `glb`, `fbx`, or `obj`. At authoring time LLM-based members returned the delivered file
+   for those formats matching `asset_get`'s `properties.format`. Others had no download. Keep their
+   Blender original. One held an ORM map missing from FBX and GLB. For Unity without a glTF
+   importer, request FBX alongside GLB. One FBX embedded only two images and may lack PBR maps.
+
+**Printing an STL.** Name and preserve the downloaded file. STL carries no units. If scale is
+unclear, ask for a known dimension. Unattended, report scale as unknown. Report mesh checks
+separately from fit. Mark unmeasured dimensions unknown.
 
 **Prompt-only build.** With no reference image and no concept to approve, skip step 1 and
 `recommend` `txt23d` in step 2: every LLM-based member supports it. Follow steps 3 to 5 with
